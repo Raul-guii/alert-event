@@ -1,0 +1,33 @@
+# --- IDE ---
+.idea/
+*.iml
+.vscode/
+
+# --- Build do backend (Maven) ---
+target/
+
+# --- Frontend (Angular/Node) ---
+node_modules/
+dist/
+.angular/
+
+# --- Segredos e configuração local ---
+.env
+.env.*
+!.env.example
+application-local.yml
+
+# --- GeoLite2 (cada pessoa baixa o seu) ---
+*.mmdb
+
+# --- Logs ---
+*.log
+logs/
+
+# --- draw.io (backups e temporários) ---
+.$*.bkp
+.$*.dtmp
+
+# --- Sistema operacional ---
+.DS_Store
+Thumbs.db
