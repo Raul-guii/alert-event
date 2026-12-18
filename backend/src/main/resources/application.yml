@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: alert-event
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/alertevent}
+    username: ${DB_USER:alertevent}
+    password: ${DB_PASSWORD:alertevent}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
