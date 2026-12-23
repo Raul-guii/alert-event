@@ -24,10 +24,10 @@ public record Event(
         Objects.requireNonNull(receivedAt);
         Objects.requireNonNull(actor);
         if (schemaVersion < 1) {
-            throw new IllegalArgumentException("schemaVersion inválida");
+            throw new IllegalArgumentException("invalid schemaVersion");
         }
         if (source == null || source.isBlank()) {
-            throw new IllegalArgumentException("source é obrigatório");
+            throw new IllegalArgumentException("source is required");
         }
         attributes = attributes == null ? Map.of() : Map.copyOf(attributes);
     }
