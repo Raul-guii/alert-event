@@ -17,7 +17,7 @@ public class EventPersistenceAdapter implements EventRepository {
 
     @Override
     public void save(Event event) {
-        jpa.save(EventJpaEntity.from(event));
+        jpa.saveAndFlush(EventJpaEntity.from(event));
     }
 
     @Override
