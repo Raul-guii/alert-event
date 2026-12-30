@@ -1,8 +1,12 @@
 package br.dev.raul.alertevent.detection.application.service;
 
 import br.dev.raul.alertevent.detection.application.port.out.PendingEventQueue;
+import br.dev.raul.alertevent.detection.domain.Rule;
 import br.dev.raul.alertevent.ingestion.application.port.out.EventRepository;
 import br.dev.raul.alertevent.shared.domain.EventId;
+
+import java.time.Duration;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,12 +21,14 @@ public class EventWorker {
     private final PendingEventQueue queue;
     private final EventRepository events;
     private final TransactionTemplate transaction;
+    private final List<Rule> rules;
 
     public EventWorker(PendingEventQueue queue, EventRepository events,
-                       TransactionTemplate transaction) {
+                       TransactionTemplate transaction, List<Rule> rules) {
         this.queue = queue;
         this.events = events;
         this.transaction = transaction;
+        this.rules = rules;
     }
 
     @Scheduled(fixedDelay = 1000)
@@ -33,6 +39,13 @@ public class EventWorker {
                 claimed.set(id);
                 var event = events.findById(id).orElseThrow();
                 log.info("Processed event {} of type {}", id.value(), event.type());
+
+                var recent = events.findRecent(event.source(), event.actor().ip(),
+                        event.occurredAt().minus(Duration.ofMinutes(5)), event.occurredAt());
+
+                rules.forEach(rule -> rule.evaluate(event, recent).ifPresent(finding ->
+                        log.warn("Finding {}: {}", finding.ruleId(), finding.message())));
+
                 queue.markDone(id);
             }));
         } catch (RuntimeException e) {

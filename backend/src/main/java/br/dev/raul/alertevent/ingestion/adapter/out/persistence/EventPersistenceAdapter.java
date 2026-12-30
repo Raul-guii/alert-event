@@ -5,6 +5,8 @@ import br.dev.raul.alertevent.ingestion.domain.Event;
 import br.dev.raul.alertevent.shared.domain.EventId;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -28,5 +30,13 @@ public class EventPersistenceAdapter implements EventRepository {
     @Override
     public Optional<Event> findById(EventId id) {
         return jpa.findById(id.value()).map(EventJpaEntity::toDomain);
+    }
+
+    @Override
+    public List<Event> findRecent(String source, String ip, Instant from, Instant to) {
+        return jpa.findBySourceAndActorIpAndOccurredAtBetween(source, ip, from, to)
+                .stream()
+                .map(EventJpaEntity::toDomain)
+                .toList();
     }
 }

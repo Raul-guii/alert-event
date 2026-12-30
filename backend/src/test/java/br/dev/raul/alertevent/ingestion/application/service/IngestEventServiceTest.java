@@ -29,6 +29,11 @@ class IngestEventServiceTest {
 
         @Override
         public Optional<Event> findById(EventId id) { return Optional.ofNullable(saved.get(id)); }
+
+        @Override
+        public List<Event> findRecent(String source, String ip, Instant from, Instant to) {
+            return List.of(); // not used by these tests
+        }
     };
 
     private final IngestEventService service =
