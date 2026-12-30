@@ -9,3 +9,8 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+
+alertevent:
+  api-keys:
+    button-security: ${BUTTON_SECURITY_API_KEY:}
+
