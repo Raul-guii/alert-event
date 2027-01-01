@@ -29,8 +29,8 @@ public class Alert {
     private Instant firstSeen;
     private Instant lastSeen;
 
-    private Alert(Finding finding, GeoOrigin origin) {
-        this.id = UUID.randomUUID();
+    private Alert(UUID id, Finding finding, GeoOrigin origin) {
+        this.id = id;
         this.ruleId = finding.ruleId();
         this.title = finding.title();
         this.message = finding.message();
@@ -44,8 +44,14 @@ public class Alert {
         this.lastSeen = finding.lastSeen();
     }
 
+    public static Alert restore(UUID id, Finding snapshot, GeoOrigin origin, AlertStatus status) {
+        var alert = new Alert(id, snapshot, origin);
+        alert.status = status;
+        return alert;
+    }
+
     public static Alert open(Finding finding, GeoOrigin origin) {
-        return new Alert(Objects.requireNonNull(finding), origin);
+        return new Alert(UUID.randomUUID(), Objects.requireNonNull(finding), origin);
     }
 
     public void add(Finding finding) {

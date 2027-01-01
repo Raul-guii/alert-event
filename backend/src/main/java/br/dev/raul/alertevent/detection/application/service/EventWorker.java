@@ -1,5 +1,6 @@
 package br.dev.raul.alertevent.detection.application.service;
 
+import br.dev.raul.alertevent.alerting.application.service.AlertService;
 import br.dev.raul.alertevent.detection.application.port.out.PendingEventQueue;
 import br.dev.raul.alertevent.detection.domain.Rule;
 import br.dev.raul.alertevent.ingestion.application.port.out.EventRepository;
@@ -20,13 +21,15 @@ public class EventWorker {
 
     private final PendingEventQueue queue;
     private final EventRepository events;
+    private final AlertService alerts;
     private final TransactionTemplate transaction;
     private final List<Rule> rules;
 
-    public EventWorker(PendingEventQueue queue, EventRepository events,
+    public EventWorker(PendingEventQueue queue, EventRepository events, AlertService alerts,
                        TransactionTemplate transaction, List<Rule> rules) {
         this.queue = queue;
         this.events = events;
+        this.alerts = alerts;
         this.transaction = transaction;
         this.rules = rules;
     }
@@ -43,8 +46,7 @@ public class EventWorker {
                 var recent = events.findRecent(event.source(), event.actor().ip(),
                         event.occurredAt().minus(Duration.ofMinutes(5)), event.occurredAt());
 
-                rules.forEach(rule -> rule.evaluate(event, recent).ifPresent(finding ->
-                        log.warn("Finding {}: {}", finding.ruleId(), finding.message())));
+                rules.forEach(rule -> rule.evaluate(event, recent).ifPresent(alerts::handle));
 
                 queue.markDone(id);
             }));
