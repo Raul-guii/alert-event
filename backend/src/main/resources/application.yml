@@ -13,4 +13,4 @@ spring:
 alertevent:
   api-keys:
     button-security: ${BUTTON_SECURITY_API_KEY:}
-
+  operator-password: ${OPERATOR_PASSWORD:}
